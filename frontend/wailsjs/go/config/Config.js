@@ -110,8 +110,16 @@ export function SetRouting(arg1) {
   return window['go']['config']['Config']['SetRouting'](arg1);
 }
 
+export function GetSetSystemProxy() {
+  return window['go']['config']['Config']['GetSetSystemProxy']();
+}
+
 export function SetRules(arg1) {
   return window['go']['config']['Config']['SetRules'](arg1);
+}
+
+export function SetSetSystemProxy(arg1) {
+  return window['go']['config']['Config']['SetSetSystemProxy'](arg1);
 }
 
 export function SetUpdatePolicy(arg1) {

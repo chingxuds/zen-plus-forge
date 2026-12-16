@@ -199,5 +199,11 @@
     "stop": "Остановить",
     "stopError": "Не удалось остановить прокси: {{error}}",
     "unsupportedDEGuide": "Автоматическая настройка системного прокси сервера в настоящее время поддерживается только в GNOME и KDE.<br />Пожалуйста, следуйте <guide-link>этому руководству</guide-link>, чтобы настроить прокси сервер в некоторых приложениях вручную."
+  },
+  "systemProxySwitch": {
+    "description": "When enabled, starting Zen rewrites the OS system proxy so all apps are routed through it. When disabled, the local proxy still runs on the configured port but nothing is changed system-wide — point apps at it manually.",
+    "label": "Set as system proxy",
+    "loadError": "Failed to load setting: {{error}}",
+    "saveError": "Failed to save setting: {{error}}"
   }
 }

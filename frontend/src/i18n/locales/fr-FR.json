@@ -199,5 +199,11 @@
     "stop": "Arrêter",
     "stopError": "Échec de l'arrêt du proxy : {{error}}",
     "unsupportedDEGuide": "La configuration automatique du proxy système n'est actuellement prise en charge que sur GNOME et KDE.<br />Veuillez suivre <guide-link>ce guide</guide-link> pour définir le proxy par application."
+  },
+  "systemProxySwitch": {
+    "description": "When enabled, starting Zen rewrites the OS system proxy so all apps are routed through it. When disabled, the local proxy still runs on the configured port but nothing is changed system-wide — point apps at it manually.",
+    "label": "Set as system proxy",
+    "loadError": "Failed to load setting: {{error}}",
+    "saveError": "Failed to save setting: {{error}}"
   }
 }

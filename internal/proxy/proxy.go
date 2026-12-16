@@ -206,10 +206,12 @@ func (p *Proxy) Start() (int, error) {
 		return 0, fmt.Errorf("listen: %v", err)
 	}
 	actualPort := listener.Addr().(*net.TCPAddr).Port
-	log.Printf("proxy listening on port %d", actualPort)
+	log.Printf("proxy listening on mixed HTTP/SOCKS5 port %d", actualPort)
 
+	// zen-forge: wrap the listener so the same port accepts both HTTP proxy
+	// requests and SOCKS5 connections (Clash-style mixed port).
 	go func() {
-		if err := p.server.Serve(listener); err != nil && err != http.ErrServerClosed {
+		if err := p.server.Serve(newMixedListener(listener, p)); err != nil && err != http.ErrServerClosed {
 			log.Printf("serve: %v", err)
 		}
 	}()
@@ -458,7 +460,16 @@ func (p *Proxy) proxyConnect(w http.ResponseWriter, connReq *http.Request, proce
 		log.Printf("hijacking connection(%s): %v", redacted.Redacted(connReq.Host), err)
 		return
 	}
+	p.serveConnected(clientConn, connReq, processInfo, shouldProxy, true)
+}
+
+// serveConnected is the hijacked-connection core shared by the HTTP CONNECT
+// path and the SOCKS5 entry (zen-forge mixed port). SOCKS5 wraps clientConn in
+// socks5ReplyConn, which converts the HTTP "200 Connection established" line
+// into a SOCKS5 success reply, so behaviour here is identical for both.
+func (p *Proxy) serveConnected(clientConn net.Conn, connReq *http.Request, processInfo process.Info, shouldProxy bool, replyOK bool) {
 	defer clientConn.Close()
+	_ = replyOK // retained in signature for call-site clarity; SOCKS5 handles reply translation in the conn wrapper
 
 	host, _, err := net.SplitHostPort(connReq.Host)
 	if err != nil {

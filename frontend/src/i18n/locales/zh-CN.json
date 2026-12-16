@@ -196,6 +196,19 @@
       "enableError": "无法启用自动更新：{{error}}"
     }
   },
+  "startStopButton": {
+    "start": "启动",
+    "startError": "启动代理失败：{{error}}",
+    "stop": "停止",
+    "stopError": "停止代理失败：{{error}}",
+    "unsupportedDEGuide": "目前仅支持 GNOME 和 KDE 的系统代理自动配置。<br />请按照 <guide-link>此指南</guide-link> 按应用设置代理。"
+  },
+  "systemProxySwitch": {
+    "description": "开启后，启动 Zen 会改写系统代理让所有应用走代理；关闭后本地代理仍在配置的端口运行，但不改动系统设置——需手动将应用指向该端口。",
+    "label": "设为系统代理",
+    "loadError": "读取设置失败：{{error}}",
+    "saveError": "保存设置失败：{{error}}"
+  },
   "upstreamProxyInput": {
     "description": "将所有出站流量经上游代理转发。支持 HTTP、HTTPS 与 SOCKS5。",
     "enabled": "启用",
@@ -209,12 +222,5 @@
     "typeHttps": "HTTPS",
     "typeSocks5": "SOCKS5",
     "username": "用户名"
-  },
-  "startStopButton": {
-    "start": "启动",
-    "startError": "启动代理失败：{{error}}",
-    "stop": "停止",
-    "stopError": "停止代理失败：{{error}}",
-    "unsupportedDEGuide": "目前仅支持 GNOME 和 KDE 的系统代理自动配置。<br />请按照 <guide-link>此指南</guide-link> 按应用设置代理。"
   }
 }

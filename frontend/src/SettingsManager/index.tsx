@@ -19,6 +19,7 @@ import { IgnoredHostsInput } from './IgnoredHostsInput';
 import { LocaleSelector } from './LocaleSelector';
 import { PACPortInput } from './PACPortInput';
 import { PortInput } from './PortInput';
+import { SystemProxySwitch } from './SystemProxySwitch';
 import { ThemeSelector } from './ThemeSelector';
 import { UninstallCADialog } from './UninstallCADialog';
 import { UpstreamProxyInput } from './UpstreamProxyInput';
@@ -77,6 +78,7 @@ export function SettingsManager() {
 
         <div className="settings-manager__section-body">
           <UpstreamProxyInput />
+          <SystemProxySwitch />
           <PortInput />
           <PACPortInput />
           <IgnoredHostsInput />

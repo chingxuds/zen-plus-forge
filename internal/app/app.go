@@ -327,16 +327,26 @@ func (a *App) StartProxy() (err error) {
 		return fmt.Errorf("start proxy: %v", err)
 	}
 
-	a.systemProxyManager.SetPACPort(a.config.GetPACPort())
-	if err := a.systemProxyManager.Set(port, a.config.GetIgnoredHosts(), routingPolicy.ShouldProxy, proxy.UpstreamConfigured()); err != nil {
-		if errors.Is(err, sysproxy.ErrUnsupportedDesktopEnvironment) {
-			a.frontendEvents.OnUnsupportedDE(err)
-		} else {
-			if stopErr := a.proxy.Stop(); stopErr != nil {
-				return fmt.Errorf("stop proxy: %v, set system proxy: %v", stopErr, err)
+	// zen-forge: the local proxy always starts, but rewriting the OS system
+	// proxy is now opt-in. When disabled, the proxy is reachable through the
+	// configured local port (HTTP + SOCKS5 mixed) and the caller points apps
+	// at it explicitly; no PAC server is started and no OS setting is touched.
+	// Manager.Clear is a no-op when no PAC server was started, so StopProxy is
+	// safe in both modes without extra bookkeeping.
+	if a.config.GetSetSystemProxy() {
+		a.systemProxyManager.SetPACPort(a.config.GetPACPort())
+		if err := a.systemProxyManager.Set(port, a.config.GetIgnoredHosts(), routingPolicy.ShouldProxy, proxy.UpstreamConfigured()); err != nil {
+			if errors.Is(err, sysproxy.ErrUnsupportedDesktopEnvironment) {
+				a.frontendEvents.OnUnsupportedDE(err)
+			} else {
+				if stopErr := a.proxy.Stop(); stopErr != nil {
+					return fmt.Errorf("stop proxy: %v, set system proxy: %v", stopErr, err)
+				}
+				return fmt.Errorf("set system proxy: %v", err)
 			}
-			return fmt.Errorf("set system proxy: %v", err)
 		}
+	} else {
+		log.Println("automatic system proxy configuration is disabled; local proxy is available on port", port)
 	}
 
 	a.proxyOn = true

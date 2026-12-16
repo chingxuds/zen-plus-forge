@@ -57,3 +57,44 @@ func FindByRequest(r *http.Request) (Info, error) {
 
 	return info, nil
 }
+
+// FindByConn is the connection-level equivalent of FindByRequest. zen-forge
+// needs it for the SOCKS5 entry, where there is no *http.Request carrying
+// RemoteAddr/LocalAddr - the addresses come straight off the accepted conn.
+func FindByConn(conn net.Conn) (Info, error) {
+	srcHost, srcPortStr, err := net.SplitHostPort(conn.RemoteAddr().String())
+	if err != nil {
+		return Info{}, fmt.Errorf("parse remote addr: %v", err)
+	}
+	srcPort, err := strconv.ParseUint(srcPortStr, 10, 16)
+	if err != nil {
+		return Info{}, fmt.Errorf("parse source port: %v", err)
+	}
+	srcIP := net.ParseIP(srcHost)
+	if srcIP == nil {
+		return Info{}, fmt.Errorf("invalid source IP: %s", srcHost)
+	}
+	dstHost, dstPortStr, err := net.SplitHostPort(conn.LocalAddr().String())
+	if err != nil {
+		return Info{}, fmt.Errorf("parse local addr: %v", err)
+	}
+	dstPort, err := strconv.ParseUint(dstPortStr, 10, 16)
+	if err != nil {
+		return Info{}, fmt.Errorf("parse destination port: %v", err)
+	}
+	dstIP := net.ParseIP(dstHost)
+	if dstIP == nil {
+		return Info{}, fmt.Errorf("invalid destination IP: %s", dstHost)
+	}
+
+	pid, err := findPIDByIP(uint16(srcPort), uint16(dstPort), srcIP, dstIP)
+	if err != nil {
+		return Info{}, fmt.Errorf("find pid by IP parameters: %w", err)
+	}
+	info := Info{PID: pid}
+	info.ExecutablePath, err = pidExecutablePath(pid)
+	if err != nil {
+		return info, fmt.Errorf("find executable path for pid %d: %v", pid, err)
+	}
+	return info, nil
+}

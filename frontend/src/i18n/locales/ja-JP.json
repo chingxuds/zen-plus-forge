@@ -199,5 +199,11 @@
     "stop": "停止",
     "stopError": "プロキシの停止に失敗しました: {{error}}",
     "unsupportedDEGuide": "システムプロキシの自動設定は、現在 GNOME と KDE のみ対応しています。<br />アプリごとにプロキシを設定するには、<guide-link>こちらのガイド</guide-link>に従ってください。"
+  },
+  "systemProxySwitch": {
+    "description": "When enabled, starting Zen rewrites the OS system proxy so all apps are routed through it. When disabled, the local proxy still runs on the configured port but nothing is changed system-wide — point apps at it manually.",
+    "label": "Set as system proxy",
+    "loadError": "Failed to load setting: {{error}}",
+    "saveError": "Failed to save setting: {{error}}"
   }
 }

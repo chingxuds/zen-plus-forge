@@ -25,5 +25,8 @@ void add_separator(int menuId);
 void hide_menu_item(int menuId);
 void show_menu_item(int menuId);
 void quit();
+// zen-forge macOS only: switch between Regular (Dock icon) and Accessory
+// (menu-bar icon only) activation policies.
+void setActivationPolicyAccessory(bool accessory);
 
 #endif //SYSTRAY_H

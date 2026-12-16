@@ -196,6 +196,19 @@
       "enableError": "Failed to enable automatic updates: {{error}}"
     }
   },
+  "startStopButton": {
+    "start": "Start",
+    "startError": "Failed to start proxy: {{error}}",
+    "stop": "Stop",
+    "stopError": "Failed to stop proxy: {{error}}",
+    "unsupportedDEGuide": "Automatic system proxy configuration is currently only supported on GNOME and KDE.<br />Please follow <guide-link>this guide</guide-link> to set the proxy on a per-app basis."
+  },
+  "systemProxySwitch": {
+    "description": "When enabled, starting Zen rewrites the OS system proxy so all apps are routed through it. When disabled, the local proxy still runs on the configured port but nothing is changed system-wide — point apps at it manually.",
+    "label": "Set as system proxy",
+    "loadError": "Failed to load setting: {{error}}",
+    "saveError": "Failed to save setting: {{error}}"
+  },
   "upstreamProxyInput": {
     "description": "Chain all outbound traffic through an upstream proxy. Supports HTTP, HTTPS and SOCKS5.",
     "enabled": "Enabled",
@@ -209,12 +222,5 @@
     "typeHttps": "HTTPS",
     "typeSocks5": "SOCKS5",
     "username": "Username"
-  },
-  "startStopButton": {
-    "start": "Start",
-    "startError": "Failed to start proxy: {{error}}",
-    "stop": "Stop",
-    "stopError": "Failed to stop proxy: {{error}}",
-    "unsupportedDEGuide": "Automatic system proxy configuration is currently only supported on GNOME and KDE.<br />Please follow <guide-link>this guide</guide-link> to set the proxy on a per-app basis."
   }
 }

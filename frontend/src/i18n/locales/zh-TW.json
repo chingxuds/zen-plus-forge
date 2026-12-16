@@ -202,5 +202,11 @@
     "stop": "停止",
     "stopError": "停止代理伺服器失敗：{{error}}",
     "unsupportedDEGuide": "目前僅支援 GNOME 和 KDE 的系統代理伺服器自動設定。<br />請按照 <guide-link>此指南</guide-link> 按應用程式設定代理伺服器。"
+  },
+  "systemProxySwitch": {
+    "description": "When enabled, starting Zen rewrites the OS system proxy so all apps are routed through it. When disabled, the local proxy still runs on the configured port but nothing is changed system-wide — point apps at it manually.",
+    "label": "Set as system proxy",
+    "loadError": "Failed to load setting: {{error}}",
+    "saveError": "Failed to save setting: {{error}}"
   }
 }
