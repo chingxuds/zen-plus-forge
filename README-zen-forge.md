@@ -122,3 +122,46 @@ wails generate module
 - **系统代理开关**：设置 → 高级 → “Set as system proxy”。关闭后请手动把应用/浏览器指向本地混合端口（`Settings → Port` 中配置的端口），协议填 HTTP 或 SOCKS5 均可。
 - **上游 Clash mixed-port**：设置 → 高级 → Upstream proxy，类型选 HTTP 或 SOCKS5，主机 `127.0.0.1`，端口填 Clash 的 mixed-port（默认 7890）。
 - **macOS 菜单栏**：关闭窗口后 Dock 图标消失，点击菜单栏图标 → Open 恢复窗口与 Dock 图标。
+
+---
+
+## 七、上传到 GitHub 并用 Actions 自动编译
+
+### 1. 建仓并推送
+
+在 GitHub 网页新建一个**空仓库**（不要勾选 README/license，避免首次 push 冲突），然后：
+
+```bash
+cd zen-forge
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git branch -M main                 # 或保留 zen-forge-main，不影响 Actions
+git push -u origin main
+```
+
+> 说明：本仓库已带 `upstream`、`zenplus` 两个远程用于同步；`origin` 指向你自己的 GitHub。若要连历史一起保留（便于日后 rebase），直接 push 即可，无需 squash。
+
+### 2. 自动构建
+
+推送后，新加的 `.github/workflows/build-zen-forge.yml` 会自动跑：
+
+- **触发**：任意分支 push、`v*` tag、手动（Actions 页 → Run workflow）。
+- **产物**（在每次运行的 Summary / Artifacts 下载）：
+  - `macos-amd64` / `macos-arm64`：未签名的 `Zen.app`（tar.gz）
+  - `windows-amd64` / `windows-arm64`：未签名的 `Zen.exe`（zip）
+- **草稿 Release**：推送 `v*` tag 时自动创建草稿并附上四个产物，你在网页上确认后再发布。
+
+### 3. 为什么不用原 `build.yml`
+
+上游自带的 `.github/workflows/build.yml` 面向正式发布：macOS 需要 Apple 签名证书 + 公证 secrets，Windows tag 时需要 SignPath。个人 fork 没有这些 secrets 会构建失败。因此另加 `build-zen-forge.yml` 走**无签名**路径（`task build:app-noupdate` / `task build:prod-noupdate`），零 secrets 开箱即用；原文件保留不动，方便日后 rebase。
+
+### 4. 签名（可选）
+
+若要分发给他人、避免 macOS“无法验证开发者”/ Windows SmartScreen 警告，需自备：
+- **macOS**：Apple Developer 账号 + Developer ID 证书，把 `PROD_MACOS_*` 相关 secrets 配到仓库后改用原 `build.yml`。
+- **Windows**：代码签名证书（OV/EVH）或 SignPath，配置 `SIGNPATH_API_TOKEN` 等 secrets。
+
+### 5. 注意事项
+
+- **不要修改 `go.mod` 的 module 行**（`github.com/irbis-sh/zen-desktop`），构建任务的 `-ldflags -X` 注入依赖此路径。
+- 前端要求 Node ≥ 24.14.1，workflow 已显式指定 Node 24。
+- GitHub HTTPS 若在本机超时，不影响 Actions——构建在 GitHub 云端 runner 上完成。
