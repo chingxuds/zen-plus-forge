@@ -27,7 +27,7 @@
 ### 1. 系统代理自动改写改为开关项
 
 - 原逻辑：`StartProxy()` 无条件调用 `sysproxy.Manager.Set()` 改写系统代理；每次启动都改。
-- 改造：`internal/config/config.go` 新增 `proxy.setSystemProxy`（默认 `true` 保持原行为；老配置缺键时自动补 `true`）。
+- 改造：`internal/config/config.go` 新增 `proxy.setSystemProxy`（默认 `false`，即启动 Zen 不改动系统代理；用户可在设置里显式开启。bool 零值即 `false`，老配置缺键也保持不改动）。
 - `internal/app/app.go`：仅当开关打开时才写系统代理；关闭时本地代理照常监听，但不动系统设置、不启动 PAC server。`StopProxy` 无需额外处理——`Manager.Clear()` 在未启动 PAC server 时是 no-op。
 - 前端：设置 → 高级新增 `SystemProxySwitch`（代理运行时禁用切换）。
 - 相关后端方法 `GetSetSystemProxy` / `SetSetSystemProxy` 已手动加入 `frontend/wailsjs/go/config/Config.{js,d.ts}`（可用 `wails generate module` 重新生成）。

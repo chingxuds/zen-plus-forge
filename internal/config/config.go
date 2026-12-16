@@ -144,9 +144,9 @@ type Config struct {
 		Upstream     UpstreamProxyConfig `json:"upstream"`
 		// SetSystemProxy controls whether starting the proxy rewrites the OS
 		// system proxy (via PAC) and whether stopping it clears that setting.
-		// zen-forge: default true preserves upstream behaviour; when false the
-		// local proxy still runs but the user must point applications at it
-		// manually (e.g. the built-in mixed HTTP/SOCKS5 port).
+		// zen-forge: default false — starting Zen does not touch the OS system
+		// proxy unless the user opts in; the local proxy still runs and apps can
+		// be pointed at it manually (e.g. the built-in mixed HTTP/SOCKS5 port).
 		SetSystemProxy bool `json:"setSystemProxy"`
 	} `json:"proxy"`
 	UpdatePolicy UpdatePolicyType `json:"updatePolicy"`
@@ -251,21 +251,11 @@ func New() (*Config, error) {
 	if err := json.Unmarshal(configData, c); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal config: %v", err)
 	}
-	// zen-forge: SetSystemProxy is a new key. Configs written before it existed
-	// must keep the historical behaviour (true). Detect the key's absence in
-	// the raw JSON rather than relying on the bool zero value, so an explicit
-	// false written by the user is respected on subsequent launches.
-	var raw struct {
-		Proxy map[string]json.RawMessage `json:"proxy"`
-	}
-	if err := json.Unmarshal(configData, &raw); err == nil {
-		if _, present := raw.Proxy["setSystemProxy"]; !present {
-			c.Proxy.SetSystemProxy = true
-		}
-	} else {
-		// If the raw shape is unexpected, fail safe to upstream behaviour.
-		c.Proxy.SetSystemProxy = true
-	}
+	// zen-forge: SetSystemProxy defaults to false (do not modify the OS system
+	// proxy unless opted in). The bool zero value already gives this behaviour
+	// both for fresh configs and for older configs that lack the key, so no
+	// explicit backfill is needed; an explicit true written by the user is
+	// honoured by json.Unmarshal.
 	i18n.SetLocale(c.Locale)
 
 	return c, nil

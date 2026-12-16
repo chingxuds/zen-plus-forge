@@ -382,7 +382,7 @@
   "proxy": {
     "port": 0,
     "pacPort": 0,
-    "setSystemProxy": true,
+    "setSystemProxy": false,
     "routing": {
       "mode": "blocklist",
       "appPaths": []
