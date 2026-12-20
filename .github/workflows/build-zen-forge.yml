@@ -51,27 +51,7 @@ jobs:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build unsigned .app (CGO/AppKit menu-bar backend)
-        shell: bash
-        run: |
-          set -o pipefail
-          CGO_ENABLED=1 task build:app-noupdate ARCH=${{ matrix.arch }} 2>&1 | tee build-macos-${{ matrix.arch }}.log
-      - name: Upload build log (diagnostics)
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: macos-buildlog-${{ matrix.arch }}
-          path: build-macos-${{ matrix.arch }}.log
-          if-no-files-found: ignore
-      - name: Dump build log tail to summary (public diagnostics)
-        if: failure()
-        shell: bash
-        run: |
-          {
-            echo "## macOS ${{ matrix.arch }} build failure (last 120 lines)"
-            echo '```'
-            tail -n 120 build-macos-${{ matrix.arch }}.log 2>/dev/null || echo "no log"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: task build:app-noupdate ARCH=${{ matrix.arch }}
       - name: Archive
         run: tar -czvf Zen_zen-forge_darwin_${{ matrix.arch }}.tar.gz -C build/bin Zen.app
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

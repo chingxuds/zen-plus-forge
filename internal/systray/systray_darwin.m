@@ -28,7 +28,7 @@
   #endif
 #endif
 
-@interface MenuItem : NSObject
+@interface ZFMenuItem : NSObject
 {
   @public
     NSNumber* menuId;
@@ -46,7 +46,7 @@
        withChecked:(short)theChecked;
 @end
 
-@implementation MenuItem
+@implementation ZFMenuItem
 - (id)initWithId:(int)theMenuId
   withParentMenuId:(int)theParentMenuId
          withTitle:(const char*)theTitle
@@ -64,8 +64,8 @@
 }
 @end
 
-@interface AppDelegate : NSObject <NSApplicationDelegate>
-- (void)add_or_update_menu_item:(MenuItem*)item;
+@interface ZFSystrayDelegate : NSObject <NSApplicationDelegate>
+- (void)add_or_update_menu_item:(ZFMenuItem*)item;
 - (void)add_separator:(NSNumber*)menuId;
 - (void)hide_menu_item:(NSNumber*)menuId;
 - (void)show_menu_item:(NSNumber*)menuId;
@@ -79,7 +79,7 @@
 - (void)quitTray;
 @end
 
-@implementation AppDelegate
+@implementation ZFSystrayDelegate
 {
   NSStatusItem* statusItem;
   NSMenu* menu;
@@ -171,7 +171,7 @@ static NSMenuItem* find_menu_item(NSMenu* ourMenu, NSNumber* menuId)
   return NULL;
 }
 
-- (void)add_or_update_menu_item:(MenuItem*)item
+- (void)add_or_update_menu_item:(ZFMenuItem*)item
 {
   NSMenu* theMenu = menu;
   if ([item->parentMenuId integerValue] > 0) {
@@ -239,13 +239,13 @@ static NSMenuItem* find_menu_item(NSMenu* ourMenu, NSNumber* menuId)
 
 // Single shared delegate instance (we intentionally do NOT install it as
 // NSApp's delegate - Wails owns that slot).
-static AppDelegate* trayDelegate = nil;
+static ZFSystrayDelegate* trayDelegate = nil;
 static dispatch_once_t trayOnce;
 
-static AppDelegate* sharedTray()
+static ZFSystrayDelegate* sharedTray()
 {
   dispatch_once(&trayOnce, ^{
-    trayDelegate = [[AppDelegate alloc] init];
+    trayDelegate = [[ZFSystrayDelegate alloc] init];
   });
   return trayDelegate;
 }
@@ -309,7 +309,7 @@ void setRemovalAllowed(bool allowed)
 
 void add_or_update_menu_item(int menuId, int parentMenuId, char* title, char* tooltip, short disabled, short checked, short isCheckable)
 {
-  MenuItem* item = [[MenuItem alloc] initWithId:menuId
+  ZFMenuItem* item = [[ZFMenuItem alloc] initWithId:menuId
                                withParentMenuId:parentMenuId
                                       withTitle:title
                                     withTooltip:tooltip
