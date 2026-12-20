@@ -41,6 +41,7 @@
   - 菜单栏菜单：**Open**（切回 Regular 策略 + 激活 + 显示窗口）、**Start/Stop proxy**、**Quit**。
   - 图标用 template 模式，自动适配浅色/深色菜单栏。
 - `main.go` 原有的 `HideWindowOnClose: true`（macOS）保持不变，与新后端配合。
+- 启动稳定性修复：`registerSystrayOnMainThread()` 通过 `dispatch_async(dispatch_get_main_queue(), ...)` 创建 NSStatusItem，避免 Go goroutine 直接触发 `NSWindow should only be instantiated on the main thread` 崩溃；菜单更新与 `setActivationPolicyAccessory` 也统一派发到主线程，UI 选择器目标改为 `ZFSystrayDelegate`（而非 NSApp）。
 
 ### 3. 本地 SOCKS5 + HTTP 单端口混合代理（Clash mixed-port 风格）
 

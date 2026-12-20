@@ -13,6 +13,9 @@ extern void systray_on_exit();
 extern void systray_menu_item_selected(int menu_id);
 int try_load_appindicator(void);
 void registerSystray(void);
+// macOS: create the NSStatusItem on the main queue. AppKit requires
+// NSWindow/NSStatusItem creation on the main thread.
+void registerSystrayOnMainThread(void);
 int nativeLoop(void);
 
 void setIcon(const char* iconBytes, int length, bool isTemplate);

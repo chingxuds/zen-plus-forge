@@ -28,7 +28,6 @@ import "C"
 import (
 	"fmt"
 	"log"
-	"runtime"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -84,13 +83,11 @@ func (item *menuItem) parentID() uint32 {
 	return item.parent.id
 }
 
-// register installs the callbacks and creates the status item. It does not
-// start a run loop: Wails drives NSApplication. It must be called on a
-// goroutine (the C side marshals UI work to the main thread itself).
+// register installs the callbacks and asks the Objective-C backend to create
+// the status item. It does not start a run loop: Wails drives NSApplication.
+// NSStatusItem creation is dispatched to the main queue on the C side, so it
+// is safe to call this from a goroutine.
 func register(onReady func(), onExit func()) {
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
-
 	if onReady == nil {
 		systrayReady = func() {}
 	} else {
@@ -110,8 +107,10 @@ func register(onReady func(), onExit func()) {
 }
 
 // registerSystray / nativeLoop are thin Go wrappers over the Objective-C
-// backend. On macOS nativeLoop is a no-op because Wails owns the event loop.
-func registerSystray() { C.registerSystray() }
+// backend. registerSystrayOnMainThread ensures NSStatusItem/NSWindow are
+// created on the main queue; nativeLoop is a no-op because Wails owns the
+// event loop.
+func registerSystray() { C.registerSystrayOnMainThread() }
 func nativeLoop()      {} //nolint:revive // API symmetry; Wails drives NSApplication
 
 // run is kept for API symmetry with the other platforms. On macOS it uses the

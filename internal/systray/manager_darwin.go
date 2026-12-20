@@ -60,6 +60,8 @@ func NewManager(appName string, proxyStart func(), proxyStop func()) (*Manager, 
 
 func (m *Manager) Init(ctx context.Context) error {
 	m.ctx = ctx
+	// The Objective-C backend dispatches NSStatusItem creation to the main
+	// queue, so this goroutine no longer creates AppKit UI off the main thread.
 	go func() {
 		run(m.onReady(ctx), nil)
 	}()

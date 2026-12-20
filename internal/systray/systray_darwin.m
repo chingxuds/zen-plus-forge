@@ -16,6 +16,7 @@
 */
 
 #import <Cocoa/Cocoa.h>
+#import <dispatch/dispatch.h>
 #include <stdlib.h>
 #include "systray.h"
 
@@ -238,29 +239,55 @@ static NSMenuItem* find_menu_item(NSMenu* ourMenu, NSNumber* menuId)
 @end
 
 // Single shared delegate instance (we intentionally do NOT install it as
-// NSApp's delegate - Wails owns that slot).
+// NSApp's delegate - Wails owns that slot). AppKit requires all UI objects,
+// especially NSStatusItem/NSWindow, to be created on the main thread.
 static ZFSystrayDelegate* trayDelegate = nil;
 static dispatch_once_t trayOnce;
 
 static ZFSystrayDelegate* sharedTray()
 {
-  dispatch_once(&trayOnce, ^{
-    trayDelegate = [[ZFSystrayDelegate alloc] init];
+  if ([NSThread isMainThread]) {
+    dispatch_once(&trayOnce, ^{
+      trayDelegate = [[ZFSystrayDelegate alloc] init];
+    });
+    return trayDelegate;
+  }
+
+  // A Go goroutine may need to update the menu before the deferred creation
+  // block has run. Force creation onto the main queue instead of racing it.
+  __block ZFSystrayDelegate* delegate = nil;
+  dispatch_sync(dispatch_get_main_queue(), ^{
+    delegate = sharedTray();
   });
-  return trayDelegate;
+  return delegate;
 }
 
 static void runOnMainThread(SEL method, id object)
 {
-  [[NSApplication sharedApplication] performSelectorOnMainThread:method
-                                                      withObject:object
-                                                   waitUntilDone:NO];
+  // The delegate is NOT NSApp's delegate, so sending these selectors to
+  // NSApplication would raise "unrecognized selector" after startup.
+  ZFSystrayDelegate* delegate = sharedTray();
+  [delegate performSelectorOnMainThread:method
+                            withObject:object
+                         waitUntilDone:NO];
+}
+
+void registerSystrayOnMainThread(void)
+{
+  if ([NSThread isMainThread]) {
+    // Creating the delegate builds the status item and fires systray_ready().
+    (void)sharedTray();
+    return;
+  }
+
+  dispatch_async(dispatch_get_main_queue(), ^{
+    (void)sharedTray();
+  });
 }
 
 void registerSystray(void)
 {
-  // Creating the delegate builds the status item and fires systray_ready().
-  (void)sharedTray();
+  registerSystrayOnMainThread();
 }
 
 int nativeLoop(void)
@@ -337,11 +364,22 @@ void show_menu_item(int menuId)
 
 void setActivationPolicyAccessory(bool accessory)
 {
-  if (accessory) {
-    [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+  dispatch_block_t changePolicy = ^{
+    if (accessory) {
+      [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+    } else {
+      [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+      [NSApp activateIgnoringOtherApps:YES];
+    }
+  };
+
+  // openWindow() calls this from a menu-handler goroutine, but AppKit calls
+  // must stay on the main thread. Use dispatch_sync because showing the Wails
+  // window must happen only after Regular policy has been restored.
+  if ([NSThread isMainThread]) {
+    changePolicy();
   } else {
-    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
-    [NSApp activateIgnoringOtherApps:YES];
+    dispatch_sync(dispatch_get_main_queue(), changePolicy);
   }
 }
 
