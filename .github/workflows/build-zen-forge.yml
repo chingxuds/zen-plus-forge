@@ -20,18 +20,14 @@ permissions:
 jobs:
   build-macos:
     name: macOS (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # Build each arch on its native runner: the AppKit menu-bar backend
-          # and the process package need CGO, which is disabled when wails
-          # cross-compiles (darwin/amd64 on an arm64 host).
-          - arch: amd64
-            runner: macos-13
-          - arch: arm64
-            runner: macos-14
+        arch: [amd64, arm64]
+    # The AppKit menu-bar backend and the process package are CGO code. Wails
+    # disables CGO when cross-compiling (darwin/amd64 on an arm64 host), so we
+    # force it on. Apple's clang can cross-compile x86_64 from arm64 with CGO.
     env:
       CGO_ENABLED: 1
     steps:
