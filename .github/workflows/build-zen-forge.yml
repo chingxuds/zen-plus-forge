@@ -20,11 +20,20 @@ permissions:
 jobs:
   build-macos:
     name: macOS (${{ matrix.arch }})
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
+        include:
+          # Build each arch on its native runner: the AppKit menu-bar backend
+          # and the process package need CGO, which is disabled when wails
+          # cross-compiles (darwin/amd64 on an arm64 host).
+          - arch: amd64
+            runner: macos-13
+          - arch: arm64
+            runner: macos-14
+    env:
+      CGO_ENABLED: 1
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
