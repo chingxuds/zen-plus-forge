@@ -9,6 +9,7 @@ name: Build zen-forge (unsigned)
 
 on:
   push:
+    branches: ['**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
