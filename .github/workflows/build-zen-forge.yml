@@ -23,7 +23,7 @@ jobs:
     # Build each architecture on its native hosted runner pool. Using
     # macos-latest for both arches sent amd64 to the congested arm64 pool and
     # cross-compiled x86_64 with CGO; macos-15-intel is a native Intel runner.
-    runs-on: ${{ matrix.arch == 'amd64' && 'macos-15-intel' || 'macos-14' }}
+    runs-on: ${{ matrix.arch == 'amd64' && 'macos-15-intel' || 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
