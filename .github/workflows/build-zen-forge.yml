@@ -52,12 +52,20 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build unsigned .app (CGO/AppKit menu-bar backend)
         run: task build:app-noupdate ARCH=${{ matrix.arch }}
+      - name: Rename app bundle to zen-plus-forge.app
+        shell: bash
+        run: |
+          mv build/bin/Zen.app build/bin/zen-plus-forge.app
+          plutil -replace CFBundleName -string zen-plus-forge build/bin/zen-plus-forge.app/Contents/Info.plist
+          plutil -replace CFBundleDisplayName -string zen-plus-forge build/bin/zen-plus-forge.app/Contents/Info.plist
+          # Renaming the bundle and editing Info.plist invalidates Wails' ad-hoc signature.
+          codesign --force --deep --sign - build/bin/zen-plus-forge.app
       - name: Archive
-        run: tar -czvf Zen_zen-forge_darwin_${{ matrix.arch }}.tar.gz -C build/bin Zen.app
+        run: tar -czvf zen-plus-forge-darwin-${{ matrix.arch }}.tar.gz -C build/bin zen-plus-forge.app
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-${{ matrix.arch }}
-          path: Zen_zen-forge_darwin_${{ matrix.arch }}.tar.gz
+          path: zen-plus-forge-darwin-${{ matrix.arch }}.tar.gz
 
   build-windows:
     name: Windows (${{ matrix.arch }})

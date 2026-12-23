@@ -148,7 +148,7 @@ git push -u origin main
 
 - **触发**：任意分支 push、`v*` tag、手动（Actions 页 → Run workflow）。
 - **产物**（在每次运行的 Summary / Artifacts 下载）：
-  - `macos-amd64` / `macos-arm64`：未签名的 `Zen.app`（tar.gz）
+  - `macos-amd64` / `macos-arm64`：未签名的 `zen-plus-forge.app`（tar.gz；Actions 中改名并更新 Info.plist 显示名后重新 ad-hoc 签名）
   - `windows-amd64` / `windows-arm64`：未签名的 `Zen.exe`（zip）
 - **草稿 Release**：推送 `v*` tag 时自动创建草稿并附上四个产物，你在网页上确认后再发布。
 
