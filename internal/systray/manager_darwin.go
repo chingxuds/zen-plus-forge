@@ -6,8 +6,8 @@ package systray
 // hides the app (Wails calls [NSApp hide:nil]). The AppKit backend observes
 // NSApplicationDidHideNotification and switches the app to the accessory
 // activation policy, which removes the Dock icon while leaving the status-bar
-// item. Clicking "Open" here switches back to regular policy, reactivates the
-// app and shows the window again.
+// item. Clicking "Open" here switches back to regular policy, unhides the app
+// and explicitly orders the main window front again.
 
 import (
 	"context"
@@ -73,13 +73,20 @@ func (m *Manager) Quit() {
 	quit()
 }
 
-// openWindow restores the regular activation policy (Dock icon + ability to
-// become key) before asking Wails to show the window. Ordering matters: a
-// window cannot be made key while the process is in accessory mode.
+// openWindow restores the regular activation policy, unhides the app and
+// explicitly shows the Wails main window.
+//
+// Ordering matters: a window cannot be made key while the process is in
+// accessory mode. On macOS runtime.Show only calls [NSApp unhide] (Wails'
+// ShowApplication); it does not call makeKeyAndOrderFront. A window started
+// with -hidden or hidden by HideWindowOnClose therefore needs runtime.WindowShow
+// as well, otherwise the Dock icon and application menu return but no window
+// appears.
 func (m *Manager) openWindow() {
 	setAccessory(false)
 	runtime.Show(m.ctx)
 	runtime.WindowUnmaximise(m.ctx)
+	runtime.WindowShow(m.ctx)
 }
 
 // OnProxyStarted should be called when the proxy gets started.

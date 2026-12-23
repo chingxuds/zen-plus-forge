@@ -573,8 +573,11 @@ func (a *App) IsNoSelfUpdate() bool {
 func (a *App) OnSecondInstanceLaunch(secondInstanceData options.SecondInstanceData) {
 	start, hidden := parseLaunchArgs(secondInstanceData.Args)
 	if !hidden {
-		runtime.WindowUnmaximise(a.ctx)
+		// On macOS runtime.Show only unhides the application; the main window
+		// must be ordered front explicitly after HideWindowOnClose / StartHidden.
 		runtime.Show(a.ctx)
+		runtime.WindowUnmaximise(a.ctx)
+		runtime.WindowShow(a.ctx)
 	}
 	if start {
 		a.StartProxy()
